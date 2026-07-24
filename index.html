@@ -1,744 +1,98 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fil">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interactive Spin Wheel Game with Queue Counter</title>
+    <meta name="viewport" content5="width=device-width, initial-scale=1.0">
+    <title>3D Astig Menu Tab</title>
     <style>
-        *{box-sizing:border-box; font-family:Arial, sans-serif; margin:0; padding:0;}
-        body{background:#121212; color:white; padding:20px; display:flex; flex-direction:column; align-items:center; min-height:100vh;}
-        h1{margin-bottom:15px; text-align:center; color:#e5e7eb;}
-        .mode-selector{margin-bottom:20px; display:flex; gap:10px;}
-        .mode-selector button{padding:8px 16px; font-weight:bold; background:#333; border:2px solid #555;}
-        .mode-selector button.active{background:#2563eb; border-color:#60a5fa;}
-        
-        .container{display:flex; flex-wrap:wrap; gap:20px; justify-content:center; max-width:950px; width:100%;}
-        .panel{background:#1e1e1e; padding:20px; border-radius:8px; flex:1; min-width:320px; box-shadow:0 4px 6px rgba(0,0,0,0.3);}
-        textarea, input[type="text"], input[type="number"]{width:100%; padding:10px; background:#2a2a2a; color:white; border:1px solid #444; border-radius:4px; font-size:14px;}
-        textarea{height:100px; resize:vertical;}
-        button{background:#2563eb; color:white; padding:10px 15px; border:none; border-radius:4px; cursor:pointer; font-size:16px; margin-top:10px; width:100%; transition:0.2s;}
-        button:hover{background:#1d4ed8;}
-        
-        .wheel-container{position:relative; width:320px; height:320px; display:flex; justify-content:center; align-items:center; margin:10px auto;}
-        canvas{border-radius:50%; box-shadow:0 4px 10px rgba(0,0,0,0.5);}
-        .pointer{position:absolute; top: -5px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:15px solid transparent; border-right:15px solid transparent; border-bottom:25px solid #ef4444; z-index:10;}
-        
-        .spin-btn{position:absolute; width:80px; height:80px; background:#111; border:4px solid #fff; border-radius:50%; color:white; font-weight:bold; font-size:12px; cursor:pointer; display:flex; flex-direction:column; justify-content:center; align-items:center; z-index:5; box-shadow:0 2px 5px rgba(0,0,0,0.3); text-align:center; padding:5px;}
-        .spin-btn:active{transform:scale(0.95);}
-        
-        #result{margin-top:15px; font-size:16px; font-weight:bold; text-align:center; min-height:40px;}
-        .info-box{background:#2a2a2a; padding:10px; border-radius:4px; margin-top:10px; display:flex; justify-content:space-between; align-items:center;}
-        
-        .item-legend{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; max-height:100px; overflow-y:auto;}
-        .legend-tag{padding:4px 8px; border-radius:4px; font-size:12px; font-weight:bold; color:#000; display:flex; align-items:center; gap:5px;}
-        
-        .hidden{display:none !important;}
-        .credit-display{font-size:20px; color:#facc15; font-weight:bold; text-align:center; margin-bottom:10px;}
-
-        .chip-container{display:flex; gap:8px; margin-bottom:10px; justify-content:center;}
-        .chip-btn{background:#334155; padding:5px 10px; font-weight:bold; border-radius:20px; border:2px solid #64748b; cursor:pointer; color:white; font-size:13px;}
-        .chip-btn.active-chip{background:#16a34a; border-color:#4ade80;}
-
-        .bet-container{display:flex; gap:8px; margin-top:5px; width:100%;}
-        .bet-btn{flex:1; background:#475569; padding:8px 4px; font-weight:bold; border-radius:4px; border:2px solid transparent; cursor:pointer; color:white; font-size:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
-        .bet-btn.selected{background:#2563eb; border-color:#93c5fd;}
-        .bet-btn:disabled{background:#1e293b; color:#64748b; cursor:not-allowed;}
-        .bet-amount-tag{font-size:11px; color:#facc15; background:rgba(0,0,0,0.4); padding:2px 5px; border-radius:4px;}
-
-        .history-section{margin-top:15px; width:100%; background:#161616; padding:10px; border-radius:6px; border:1px solid #333;}
-        .history-title{font-size:12px; color:#aaa; margin-bottom:6px; text-transform:uppercase; font-weight:bold; letter-spacing:0.5px;}
-        .history-grid{
-            display: grid;
-            grid-template-columns: repeat(20, 1fr);
-            grid-template-rows: repeat(6, 1fr);
-            gap: 3px;
-            width: 100%;
-            height: 90px;
-        }
-        .history-cell{
-            background: #2a2a2a;
-            border-radius: 2px;
-            border: 1px solid #3d3d3d;
-            width: 100%;
-            height: 100%;
+        /* Pangkalahatang Estilo at Background na may fit logo.png */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        /* Modal Overlay & Bonus Section */
-        #modalOverlay{position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:flex; justify-content:center; align-items:center; z-index:100; opacity:0; pointer-events:none; transition:0.3s;}
-        #modalOverlay.show{opacity:1; pointer-events:auto;}
-        .modal-content{background:#1e1e1e; padding:25px; border-radius:12px; text-align:center; border:2px solid #2563eb; max-width:420px; width:90%; transform:scale(0.8); transition:0.3s;}
-        #modalOverlay.show .modal-content{transform:scale(1);}
-        
-        .queue-item{display:flex; justify-content:space-between; align-items:center; background:#2a2a2a; padding:6px 10px; margin-top:5px; border-radius:4px; font-size:13px;}
-        .queue-item button{background:#ef4444; padding:2px 8px; margin-top:0; width:auto; font-size:12px;}
-        
-        .active-queue-status { background: #1e3a8a; border: 1px dashed #60a5fa; padding: 8px; border-radius: 4px; margin-bottom: 10px; font-size: 13px; color: #93c5fd; }
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('logo.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            perspective: 1000px; /* Kailangan para sa 3D effect */
+        }
+
+        /* Container ng Menu */
+        .menu-container {
+            display: flex;
+            gap: 25px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 3D Menu Tab Style */
+        .menu-tab {
+            position: relative;
+            padding: 18px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #ffffff;
+            text-decoration: none;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            border-radius: 12px;
+            box-shadow: 0 9px #111, 0 15px 20px rgba(0, 0, 0, 0.4);
+            transition: all 0.1s ease;
+            transform-style: preserve-3d;
+            display: inline-block;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Hover Effect para lumitaw ang 3D glow */
+        .menu-tab:hover {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+            box-shadow: 0 9px #004d80, 0 15px 25px rgba(0, 198, 255, 0.4);
+        }
+
+        /* Active/Click Effect (pindutin pababa ang 3D button) */
+        .menu-tab:active {
+            transform: translateY(6px) rotateX(10deg);
+            box-shadow: 0 3px #004d80, 0 8px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Responsive para sa Mobile */
+        @media (max-width: 768px) {
+            .menu-container {
+                flex-direction: column;
+                gap: 15px;
+                width: 90%;
+                align-items: center;
+            }
+            .menu-tab {
+                width: 100%;
+                text-align: center;
+            }
+        }
     </style>
 </head>
 <body>
 
-<h1>🎯 Spin Wheel Game with Queue Progress Counter</h1>
-
-<div class="mode-selector">
-    <button id="userBtn" class="active" onclick="switchMode('user')">User Mode</button>
-    <button id="adminBtn" onclick="switchMode('admin')">Admin Mode</button>
-</div>
-
-<div class="container">
-    <!-- ADMIN PANEL -->
-    <div id="adminPanel" class="panel hidden">
-        <h3>Admin Controls</h3>
-        
-        <p style="margin-top:10px; font-size:14px; color:#bbb;">Result Mode:</p>
-        <div style="display:flex; gap:10px; margin-top:5px; margin-bottom:15px;">
-            <button type="button" id="autoModeBtn" onclick="setSpinMode('auto')" style="margin-top:0; background:#16a34a;">Automatic (Random)</button>
-            <button type="button" id="manualModeBtn" onclick="setSpinMode('manual')" style="margin-top:0; background:#333;">Manual (Queue List)</button>
-        </div>
-
-        <!-- Multiple Manual Queue Builder Box -->
-        <div id="manualControlBox" class="hidden" style="background:#252525; padding:12px; border-radius:6px; margin-bottom:15px; border:1px solid #444;">
-            <label style="font-size:13px; color:#facc15; font-weight:bold;">Add to Rigged Queue Sequence:</label>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="queueItemInput" placeholder="Pangalan ng Item..." style="flex:2;">
-                <input type="number" id="queueCountInput" value="1" min="1" max="50" style="flex:1;" title="Ilang beses lalabas">
-                <button onclick="addToQueue()" style="margin-top:0; width:auto; background:#16a34a;">Add</button>
-            </div>
-            
-            <div style="margin-top:10px; max-height:120px; overflow-y:auto;" id="queueListContainer">
-                <p style="font-size:12px; color:#888;">Walang nakapila sa manual queue.</p>
-            </div>
-            <button onclick="clearQueue()" style="background:#dc2626; font-size:12px; padding:5px; margin-top:8px;">Clear Queue</button>
-        </div>
-
-        <p style="font-size:14px; color:#bbb;">Edit Wheel Segments (One item per line):</p>
-        <textarea id="itemsInput" oninput="updateItemInfo()">Pizza
-Burger
-Taco
-Sushi
-Bacon
-Salad
-Hot dog
-Pasta
-BBQ
-Steak</textarea>
-        
-        <div class="info-box">
-            <span>Total Items: <strong id="totalCount">0</strong></span>
-        </div>
-
-        <div style="margin-top:15px;">
-            <label style="font-size:14px; color:#bbb;">Manage User Credits:</label>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="number" id="adminCreditInput" value="100" style="flex:1; padding:8px; background:#2a2a2a; color:white; border:1px solid #444; border-radius:4px;">
-                <button onclick="setCredits()" style="margin-top:0; width:auto;">Set Credits</button>
-            </div>
-        </div>
-        
-        <button onclick="updateWheel()" style="background:#16a34a; margin-top:15px;">Save & Update Wheel</button>
+    <div class="menu-container">
+        <a href="materials.html" class="menu-tab">W-MATERIALS</a>
+        <a href="installation.html" class="menu-tab">INSTALLATIONS</a>
+        <a href="board.html" class="menu-tab">BOARD</a>
     </div>
-
-    <!-- USER PANEL / WHEEL PREVIEW -->
-    <div class="panel" style="display:flex; flex-direction:column; align-items:center;">
-        <div class="credit-display">Credits: <span id="userCredits">100</span></div>
-        
-        <!-- Live Queue Tracker Indicator for Admin/User view visibility -->
-        <div id="liveQueueTracker" class="active-queue-status hidden">
-            📋 <b>Manual Queue Active:</b> <span id="activeQueueStatusText">Wala pang pila</span>
-        </div>
-
-        <p style="font-size:12px; color:#cbd5e1; text-align:center; margin-bottom:4px;">1. Select Chip Amount:</p>
-        <div class="chip-container">
-            <button class="chip-btn active-chip" onclick="setChip(10)">10</button>
-            <button class="chip-btn" onclick="setChip(50)">50</button>
-            <button class="chip-btn" onclick="setChip(100)">100</button>
-            <button class="chip-btn" onclick="setChip(500)">500</button>
-        </div>
-
-        <p style="font-size:12px; color:#cbd5e1; text-align:center;">2. Click buttons to add bets (Auto-deduct):</p>
-        <div class="bet-container">
-            <button class="bet-btn" id="bet1" onclick="placeBet(0)">
-                <span id="betText1">Pizza</span>
-                <span class="bet-amount-tag" id="betTag1">0</span>
-            </button>
-            <button class="bet-btn" id="bet2" onclick="placeBet(1)">
-                <span id="betText2">Burger</span>
-                <span class="bet-amount-tag" id="betTag2">0</span>
-            </button>
-            <button class="bet-btn" id="bet3" onclick="placeBet(2)">
-                <span id="betText3">Taco</span>
-                <span class="bet-amount-tag" id="betTag3">0</span>
-            </button>
-        </div>
-
-        <div class="wheel-container">
-            <div class="pointer"></div>
-            <canvas id="wheel" width="300" height="300"></canvas>
-            <button class="spin-btn" id="spinBtnElement" onclick="spinWheel()">SPIN</button>
-        </div>
-        
-        <div id="result">Place bets and press SPIN!</div>
-
-        <!-- History 6x20 Grid -->
-        <div class="history-section">
-            <div class="history-title">Recent Results History</div>
-            <div class="history-grid" id="historyGrid"></div>
-        </div>
-
-        <div style="width:100%; margin-top:10px;">
-            <p style="font-size:12px; color:#aaa; margin-bottom:4px;">Wheel Items & Colors Legend:</p>
-            <div class="item-legend" id="itemLegend"></div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal for Win / Loss / Bonus Wheel -->
-<div id="modalOverlay">
-    <div class="modal-content" id="modalContentBox">
-        <h2 id="modalTitle" style="color:#4ade80; margin-bottom:10px;">Congratulations!</h2>
-        <p id="modalMessage" style="font-size:15px; margin-bottom:15px; line-height:1.4;">You won!</p>
-        
-        <div id="bonusSection" class="hidden" style="margin-bottom:15px;">
-            <p style="color:#facc15; font-weight:bold; margin-bottom:8px; font-size:14px;">🎁 BONUS MULTIPLIER WHEEL!</p>
-            <div style="position:relative; width:220px; height:220px; margin:0 auto;">
-                <div style="position:absolute; top:-5px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-bottom:18px solid #ef4444; z-index:10;"></div>
-                <canvas id="bonusWheel" width="220" height="220" style="border-radius:50%; box-shadow:0 3px 8px rgba(0,0,0,0.5);"></canvas>
-            </div>
-            <button id="spinBonusBtn" onclick="spinBonusWheel()" style="background:#eab308; color:#000; font-weight:bold; margin-top:10px; padding:8px;">SPIN BONUS</button>
-        </div>
-
-        <button id="modalActionBtn" onclick="closeModal()" style="background:#2563eb; margin-top:0;">Continue</button>
-    </div>
-</div>
-
-<script>
-const canvas = document.getElementById('wheel');
-const ctx = canvas.getContext('2d');
-let segments = [];
-let colors = ['#f97316', '#eab308', '#84cc16', '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#14b8a6'];
-let startAngle = 0;
-let arc = 0;
-let spinning = false;
-let spinTimeout = null;
-let spinAngleStart = 0;
-let spinTime = 0;
-let spinTimeTotal = 0;
-
-let userCredits = 100;
-let currentChip = 10; 
-let activeBets = {};  
-let historyColors = []; 
-
-// Control Mode variables & Queue System
-let spinMode = 'auto'; // 'auto' o 'manual'
-let manualQueue = [];  // Array ng { item: name, totalCount: initialCount, currentProgress: 0 }
-let targetWinningIndex = 0;
-
-// Bonus Wheel Variables
-const bonusCanvas = document.getElementById('bonusWheel');
-const bonusCtx = bonusCanvas.getContext('2d');
-let bonusSegments = ['x1', 'x2', 'x3', 'try again', 'x1', 'x2', 'x5', 'try again', 'x1', 'x3', 'x2', 'try again', 'x1', 'x2', 'x5'];
-let bonusColors = ['#3b82f6', '#10b981', '#eab308', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ef4444', '#3b82f6', '#eab308', '#10b981', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6'];
-let bonusStartAngle = 0;
-let bonusArc = Math.PI / (bonusSegments.length / 2);
-let bonusSpinning = false;
-let pendingWinnings = 0;
-
-function switchMode(mode) {
-    const adminPanel = document.getElementById('adminPanel');
-    const userBtn = document.getElementById('userBtn');
-    const adminBtn = document.getElementById('adminBtn');
-
-    if (mode === 'admin') {
-        adminPanel.classList.remove('hidden');
-        adminBtn.classList.add('active');
-        userBtn.classList.remove('active');
-    } else {
-        adminPanel.classList.add('hidden');
-        userBtn.classList.add('active');
-        adminBtn.classList.remove('active');
-    }
-}
-
-function setSpinMode(mode) {
-    spinMode = mode;
-    const autoBtn = document.getElementById('autoModeBtn');
-    const manualBtn = document.getElementById('manualModeBtn');
-    const manualBox = document.getElementById('manualControlBox');
-    const tracker = document.getElementById('liveQueueTracker');
-
-    if(mode === 'manual') {
-        manualBtn.style.background = '#16a34a';
-        autoBtn.style.background = '#333';
-        manualBox.classList.remove('hidden');
-        tracker.classList.remove('hidden');
-        updateQueueTrackerDisplay();
-    } else {
-        autoBtn.style.background = '#16a34a';
-        manualBtn.style.background = '#333';
-        manualBox.classList.add('hidden');
-        tracker.classList.add('hidden');
-    }
-}
-
-function addToQueue() {
-    const item = document.getElementById('queueItemInput').value.trim();
-    const count = parseInt(document.getElementById('queueCountInput').value) || 1;
-    
-    if(!item) {
-        alert("Ilagay ang pangalan ng item!");
-        return;
-    }
-
-    // Dito magsisimula ang counter, currentProgress ay 0 bago pa i-spin
-    manualQueue.push({ 
-        item: item, 
-        totalCount: count, 
-        currentProgress: 0 
-    });
-
-    document.getElementById('queueItemInput').value = '';
-    document.getElementById('queueCountInput').value = '1';
-    renderQueueList();
-    updateQueueTrackerDisplay();
-}
-
-function removeFromQueue(index) {
-    manualQueue.splice(index, 1);
-    renderQueueList();
-    updateQueueTrackerDisplay();
-}
-
-function clearQueue() {
-    manualQueue = [];
-    renderQueueList();
-    updateQueueTrackerDisplay();
-}
-
-function renderQueueList() {
-    const container = document.getElementById('queueListContainer');
-    if(manualQueue.length === 0) {
-        container.innerHTML = '<p style="font-size:12px; color:#888;">Walang nakapila sa manual queue.</p>';
-        return;
-    }
-    
-    let html = '';
-    manualQueue.forEach((q, idx) => {
-        html += `<div class="queue-item">
-            <span><b>${q.item}</b> (Target: ${q.totalCount} beses)</span>
-            <button onclick="removeFromQueue(${idx})">X</button>
-        </div>`;
-    });
-    container.innerHTML = html;
-}
-
-function updateQueueTrackerDisplay() {
-    const trackerText = document.getElementById('activeQueueStatusText');
-    if(spinMode !== 'manual') return;
-
-    if(manualQueue.length === 0) {
-        trackerText.innerHTML = "Ubos na ang manual queue (Babalik sa Random/Auto).";
-        return;
-    }
-
-    let currentItemObj = manualQueue[0];
-    let nextSpinNumber = currentItemObj.currentProgress + 1;
-    trackerText.innerHTML = `Nakalinya: <b>${currentItemObj.item}</b> | Spin <b>#${nextSpinNumber}</b> ng <b>${currentItemObj.totalCount}</b>`;
-}
-
-function getItems() {
-    const text = document.getElementById('itemsInput').value;
-    return text.split('\n').map(item => item.trim()).filter(item => item.length > 0);
-}
-
-function updateItemInfo() {
-    const items = getItems();
-    document.getElementById('totalCount').innerText = items.length;
-    updateLegend(items);
-    updateBetButtonLabels();
-}
-
-function updateLegend(items) {
-    const legendContainer = document.getElementById('itemLegend');
-    legendContainer.innerHTML = '';
-    items.forEach((item, index) => {
-        const color = colors[index % colors.length];
-        const tag = document.createElement('div');
-        tag.className = 'legend-tag';
-        tag.style.backgroundColor = color;
-        tag.style.color = '#fff';
-        tag.style.textShadow = '0px 1px 2px rgba(0,0,0,0.8)';
-        tag.innerText = item;
-        legendContainer.appendChild(tag);
-    });
-}
-
-function updateBetButtonLabels() {
-    segments = getItems();
-    for(let i=1; i<=3; i++) {
-        const itemIndex = (i - 1) % (segments.length || 1);
-        document.getElementById('betText'+i).innerText = segments[itemIndex] || `Bet ${i}`;
-    }
-}
-
-function setChip(amount) {
-    currentChip = amount;
-    document.querySelectorAll('.chip-btn').forEach(btn => {
-        if(parseInt(btn.innerText) === amount) {
-            btn.classList.add('active-chip');
-        } else {
-            btn.classList.remove('active-chip');
-        }
-    });
-}
-
-function placeBet(buttonIndex) {
-    if(spinning) return;
-    segments = getItems();
-    if(segments.length === 0) return;
-
-    const actualSegmentIndex = buttonIndex % segments.length;
-    const btn = document.getElementById('bet' + (buttonIndex + 1));
-    const tag = document.getElementById('betTag' + (buttonIndex + 1));
-
-    if(userCredits < currentChip) {
-        alert("Not enough credits to place this bet!");
-        return;
-    }
-
-    userCredits -= currentChip;
-    document.getElementById('userCredits').innerText = userCredits;
-
-    if(!activeBets[actualSegmentIndex]) {
-        activeBets[actualSegmentIndex] = 0;
-    }
-    activeBets[actualSegmentIndex] += currentChip;
-
-    btn.classList.add('selected');
-    tag.innerText = activeBets[actualSegmentIndex];
-}
-
-function updateWheel() {
-    segments = getItems();
-    if(segments.length === 0) {
-        alert("Please enter at least one item!");
-        return;
-    }
-    arc = Math.PI / (segments.length / 2);
-    drawWheel();
-    updateLegend(segments);
-    updateBetButtonLabels();
-    refundActiveBets();
-    alert("Wheel updated successfully!");
-}
-
-function refundActiveBets() {
-    for(let idx in activeBets) {
-        userCredits += activeBets[idx];
-    }
-    activeBets = {};
-    document.getElementById('userCredits').innerText = userCredits;
-    for(let i=1; i<=3; i++) {
-        document.getElementById('bet'+i).classList.remove('selected');
-        document.getElementById('betTag'+i).innerText = "0";
-    }
-}
-
-function setCredits() {
-    const val = parseInt(document.getElementById('adminCreditInput').value);
-    if (!isNaN(val)) {
-        userCredits = val;
-        document.getElementById('userCredits').innerText = userCredits;
-        alert("Credits updated successfully!");
-    }
-}
-
-function drawWheel() {
-    if (segments.length === 0) return;
-    
-    const outsideRadius = 140;
-    const textRadius = 90;
-    const insideRadius = 35;
-
-    ctx.clearRect(0, 0, 300, 300);
-    ctx.strokeStyle = '#222';
-    ctx.lineWidth = 2;
-
-    for (let i = 0; i < segments.length; i++) {
-        const angle = startAngle + i * arc;
-        ctx.fillStyle = colors[i % colors.length];
-
-        ctx.beginPath();
-        ctx.arc(150, 150, outsideRadius, angle, angle + arc, false);
-        ctx.arc(150, 150, insideRadius, angle + arc, angle, true);
-        ctx.stroke();
-        ctx.fill();
-
-        ctx.save();
-        ctx.fillStyle = "white";
-        ctx.shadowColor = "black";
-        ctx.shadowBlur = 3;
-        ctx.font = "bold 13px Arial";
-        
-        ctx.translate(150 + Math.cos(angle + arc / 2) * textRadius, 
-                      150 + Math.sin(angle + arc / 2) * textRadius);
-        ctx.rotate(angle + arc / 2 + Math.PI / 2);
-        const text = segments[i];
-        ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
-        ctx.restore();
-    }
-}
-
-function drawBonusWheel() {
-    const outsideRadius = 95;
-    const textRadius = 60;
-    const insideRadius = 20;
-
-    bonusCtx.clearRect(0, 0, 220, 220);
-    bonusCtx.strokeStyle = '#222';
-    bonusCtx.lineWidth = 1.5;
-
-    for (let i = 0; i < bonusSegments.length; i++) {
-        const angle = bonusStartAngle + i * bonusArc;
-        bonusCtx.fillStyle = bonusColors[i % bonusColors.length];
-
-        bonusCtx.beginPath();
-        bonusCtx.arc(110, 110, outsideRadius, angle, angle + bonusArc, false);
-        bonusCtx.arc(110, 110, insideRadius, angle + bonusArc, angle, true);
-        bonusCtx.stroke();
-        bonusCtx.fill();
-
-        bonusCtx.save();
-        bonusCtx.fillStyle = "white";
-        bonusCtx.shadowColor = "black";
-        bonusCtx.shadowBlur = 2;
-        bonusCtx.font = "bold 11px Arial";
-        
-        bonusCtx.translate(110 + Math.cos(angle + bonusArc / 2) * textRadius, 
-                           110 + Math.sin(angle + bonusArc / 2) * textRadius);
-        bonusCtx.rotate(angle + bonusArc / 2 + Math.PI / 2);
-        const text = bonusSegments[i];
-        bonusCtx.fillText(text, -bonusCtx.measureText(text).width / 2, 0);
-        bonusCtx.restore();
-    }
-}
-
-function spinWheel() {
-    segments = getItems();
-    if(segments.length === 0) {
-        alert("No items found on the wheel!");
-        return;
-    }
-
-    const betIndices = Object.keys(activeBets);
-    if(betIndices.length === 0) {
-        alert("Please place at least one bet before spinning!");
-        return;
-    }
-    
-    arc = Math.PI / (segments.length / 2);
-    if (spinning) return;
-    spinning = true;
-
-    document.querySelectorAll('.bet-btn').forEach(b => b.disabled = true);
-    document.getElementById('spinBtnElement').innerText = "SPINNING";
-    document.getElementById('result').innerText = "Wheel is spinning...";
-
-    // Logika para sa queue counter at kung pang- ilang spin na
-    if(spinMode === 'manual' && manualQueue.length > 0) {
-        let currentQueueItem = manualQueue[0];
-        let foundIndex = segments.findIndex(s => s.toLowerCase() === currentQueueItem.item.toLowerCase());
-        
-        if(foundIndex === -1) {
-            alert(`Queue item "${currentQueueItem.item}" not found in current wheel! Skipping queue.`);
-            manualQueue.shift();
-            targetWinningIndex = Math.floor(Math.random() * segments.length);
-        } else {
-            targetWinningIndex = foundIndex;
-            
-            // Dagdagan ang progress counter sa tuwing i-i-spin at tama ang manual mode
-            currentQueueItem.currentProgress++;
-            
-            // Kung naabot na ang target count ng item na ito, tanggalin na sa pila
-            if(currentQueueItem.currentProgress >= currentQueueItem.totalCount) {
-                manualQueue.shift();
-            }
-            
-            renderQueueList();
-            updateQueueTrackerDisplay();
-        }
-    } else {
-        targetWinningIndex = Math.floor(Math.random() * segments.length);
-    }
-
-    const totalSegments = segments.length;
-    const arcDeg = 360 / totalSegments;
-    const targetCenterDeg = 360 - (targetWinningIndex * arcDeg) - (arcDeg / 2);
-    
-    const randomFullRounds = 5 * 360;
-    let currentDeg = (startAngle * 180 / Math.PI) % 360;
-    if(currentDeg < 0) currentDeg += 360;
-
-    let targetAbsoluteDeg = randomFullRounds + targetCenterDeg;
-    while(targetAbsoluteDeg < currentDeg + 720) {
-        targetAbsoluteDeg += 360;
-    }
-
-    spinAngleStart = targetAbsoluteDeg - currentDeg;
-    spinTime = 0;
-    spinTimeTotal = 20000; // 20 segondong ikot
-
-    executeRotation();
-}
-
-function executeRotation() {
-    spinTime += 30;
-    if (spinTime >= spinTimeTotal) {
-        stopRotateWheel();
-        return;
-    }
-    
-    let t = spinTime / spinTimeTotal;
-    let easeVal = 1 - Math.pow(1 - t, 3);
-    
-    let currentAngleDeg = (spinAngleStart * easeVal);
-    if(spinTime === 30) {
-        window.animStartAngle = startAngle;
-    }
-    
-    startAngle = window.animStartAngle + (currentAngleDeg * Math.PI / 180);
-    drawWheel();
-    spinTimeout = setTimeout(executeRotation, 30);
-}
-
-function stopRotateWheel() {
-    spinning = false;
-    clearTimeout(spinTimeout);
-    
-    document.getElementById('spinBtnElement').innerText = "SPIN";
-
-    const index = targetWinningIndex;
-    const winningText = segments[index];
-    const winningColor = colors[index % colors.length];
-
-    historyColors.unshift(winningColor);
-    if(historyColors.length > 120) historyColors.pop();
-    renderHistory();
-    
-    document.getElementById('result').innerHTML = `🎯 Winner: <span style="color:${winningColor}">${winningText}</span>`;
-
-    if (activeBets[index] !== undefined) {
-        const winningBet = activeBets[index];
-        pendingWinnings = winningBet * 2; 
-        showBonusModal("🎉 YOU WON!", `Your bet of <span style="color:#facc15">${winningBet}</span> won base payout (${pendingWinnings} credits)!<br><b>Spin the Bonus Wheel for extra multiplier!</b>`);
-    } else {
-        showNormalModal("❌ Oops, You Lost!", `The wheel landed on <b style="color:${winningColor}">${winningText}</b>.<br>Your placed bets did not match.`);
-    }
-
-    document.getElementById('userCredits').innerText = userCredits;
-
-    activeBets = {};
-    for(let i=1; i<=3; i++) {
-        document.getElementById('bet'+i).classList.remove('selected');
-        document.getElementById('bet'+i).disabled = false;
-        document.getElementById('betTag'+i).innerText = "0";
-    }
-}
-
-function spinBonusWheel() {
-    if(bonusSpinning) return;
-    bonusSpinning = true;
-    document.getElementById('spinBonusBtn').disabled = true;
-
-    let bonusAngleStart = Math.random() * 5 + 10;
-    let bonusTime = 0;
-    let bonusTimeTotal = 4000; 
-
-    function rotateBonus() {
-        bonusTime += 30;
-        if(bonusTime >= bonusTimeTotal) {
-            stopRotateBonus();
-            return;
-        }
-        let bAngle = bonusAngleStart - easeOut(bonusTime, 0, bonusAngleStart, bonusTimeTotal);
-        bonusStartAngle += (bAngle * Math.PI / 180);
-        drawBonusWheel();
-        setTimeout(rotateBonus, 30);
-    }
-    rotateBonus();
-}
-
-function stopRotateBonus() {
-    bonusSpinning = false;
-    const degrees = bonusStartAngle * 180 / Math.PI + 90;
-    const arcd = bonusArc * 180 / Math.PI;
-    const index = Math.floor((360 - (degrees % 360)) / arcd);
-    const bonusResult = bonusSegments[index];
-
-    let finalWinnings = pendingWinnings;
-    let messageExtra = "";
-
-    if(bonusResult === 'try again') {
-        messageExtra = `<br>Bonus Result: <span style="color:#ef4444">Try Again (No extra multiplier)</span>`;
-    } else {
-        let mult = parseInt(bonusResult.replace('x', ''));
-        finalWinnings = pendingWinnings * mult;
-        messageExtra = `<br>Bonus Result: <span style="color:#4ade80">${bonusResult} Multiplier!</span> Total Credited: <span style="color:#facc15">+${finalWinnings} credits</span>`;
-    }
-
-    userCredits += finalWinnings;
-    document.getElementById('userCredits').innerText = userCredits;
-
-    document.getElementById('modalMessage').innerHTML += messageExtra;
-    document.getElementById('bonusSection').classList.add('hidden');
-    document.getElementById('spinBonusBtn').disabled = false;
-    document.getElementById('modalActionBtn').style.display = 'block';
-}
-
-function showBonusModal(title, message) {
-    document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalMessage').innerHTML = message;
-    document.getElementById('bonusSection').classList.remove('hidden');
-    document.getElementById('modalActionBtn').style.display = 'none'; 
-    document.getElementById('modalOverlay').classList.add('show');
-    drawBonusWheel();
-}
-
-function showNormalModal(title, message) {
-    document.getElementById('modalTitle').innerText = title;
-    document.getElementById('modalMessage').innerHTML = message;
-    document.getElementById('bonusSection').classList.add('hidden');
-    document.getElementById('modalActionBtn').style.display = 'block';
-    document.getElementById('modalOverlay').classList.add('show');
-}
-
-function closeModal() {
-    document.getElementById('modalOverlay').classList.remove('show');
-}
-
-function renderHistory() {
-    const grid = document.getElementById('historyGrid');
-    grid.innerHTML = '';
-    for(let i = 0; i < 120; i++) {
-        const cell = document.createElement('div');
-        cell.className = 'history-cell';
-        if(historyColors[i]) {
-            cell.style.backgroundColor = historyColors[i];
-            cell.style.borderColor = '#000';
-        }
-        grid.appendChild(cell);
-    }
-}
-
-function easeOut(t, b, c, d) {
-    const ts = (t /= d) * t;
-    const tc = ts * t;
-    return b + c * (tc + -3 * ts + 3 * t);
-}
-
-// Initial Setup
-updateWheel();
-renderHistory();
-</script>
 
 </body>
 </html>
