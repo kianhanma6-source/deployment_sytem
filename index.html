@@ -1,98 +1,902 @@
 <!DOCTYPE html>
-<html lang="fil">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content5="width=device-width, initial-scale=1.0">
-    <title>3D Astig Menu Tab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Management System - Login</title>
+    <!-- Tailwind CSS for modern styling and 3D UI components -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        darkBg: '#0f172a',
+                        cardBg: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        /* Pangkalahatang Estilo at Background na may fit logo.png */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('logo.png');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            perspective: 1000px; /* Kailangan para sa 3D effect */
-        }
-
-        /* Container ng Menu */
-        .menu-container {
-            display: flex;
-            gap: 25px;
-            padding: 40px;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .rd-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 15px rgba(37, 99, 235, 0.1);
+            transition: all 0.3s ease-in-out;
         }
-
-        /* 3D Menu Tab Style */
-        .menu-tab {
-            position: relative;
-            padding: 18px 35px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #ffffff;
-            text-decoration: none;
-            text-transform: uppercase;
-            background: linear-gradient(135deg, #2c3e50, #1a252f);
-            border-radius: 12px;
-            box-shadow: 0 9px #111, 0 15px 20px rgba(0, 0, 0, 0.4);
-            transition: all 0.1s ease;
-            transform-style: preserve-3d;
-            display: inline-block;
-            letter-spacing: 1px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        /* Hover Effect para lumitaw ang 3D glow */
-        .menu-tab:hover {
-            background: linear-gradient(135deg, #00c6ff, #0072ff);
-            color: #ffffff;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
-            box-shadow: 0 9px #004d80, 0 15px 25px rgba(0, 198, 255, 0.4);
-        }
-
-        /* Active/Click Effect (pindutin pababa ang 3D button) */
-        .menu-tab:active {
-            transform: translateY(6px) rotateX(10deg);
-            box-shadow: 0 3px #004d80, 0 8px 10px rgba(0, 0, 0, 0.4);
-        }
-
-        /* Responsive para sa Mobile */
-        @media (max-width: 768px) {
-            .menu-container {
-                flex-direction: column;
-                gap: 15px;
-                width: 90%;
-                align-items: center;
-            }
-            .menu-tab {
-                width: 100%;
-                text-align: center;
-            }
+        .rd-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4), 0 0 25px rgba(37, 99, 235, 0.2);
         }
     </style>
 </head>
-<body>
+<body class="bg-darkBg text-slate-100 min-h-screen flex flex-col justify-between">
 
-    <div class="menu-container">
-        <a href="materials.html" class="menu-tab">W-MATERIALS</a>
-        <a href="installation.html" class="menu-tab">INSTALLATIONS</a>
-        <a href="board.html" class="menu-tab">BOARD</a>
+    <!-- MAIN APP CONTAINER -->
+    <div id="app" class="flex-grow flex flex-col">
+        <!-- RENDERED DYNAMICALLY VIA JS -->
     </div>
 
+    <!-- FOOTER -->
+    <footer class="text-center py-4 text-xs text-slate-500 border-t border-slate-800">
+        &copy; 2026 Service Management System. All rights reserved.
+    </footer>
+
+    <!-- SCRIPT LOGIC -->
+    <script>
+        // --- CENTRAL DATABASE & INITIAL STATE ---
+        const DEFAULT_USERS = [
+            { id: 'u_prog', username: 'Nad', password: 'onin23', role: 'programmer', name: 'System Programmer' },
+            { id: 'u_admin', username: 'admin', password: 'admin123', role: 'admin', name: 'System Admin' },
+            { id: 'u_tech1', username: 'tech1', password: 'tech123', role: 'technician', name: 'John Tech (Main)' },
+            { id: 'u_client1', username: 'client1', password: 'client123', role: 'client', name: 'Acme Corp Client' }
+        ];
+
+        let state = {
+            currentUser: null,
+            users: JSON.parse(localStorage.getItem('sms_users')) || DEFAULT_USERS,
+            complaints: JSON.parse(localStorage.getItem('sms_complaints')) || [],
+            technicians: ['John Tech (Main)', 'Dave Assistant', 'Mark Tech'],
+            assistants: ['Alex Assist', 'Sam Help'],
+            machinesStock: [
+                { name: 'Whirlpool Front Load', model: 'WFL-800', no: 'WM-1001' },
+                { name: 'Samsung Inverter Top', model: 'SIT-120', no: 'WM-1002' },
+                { name: 'LG TwinWash', model: 'LGT-900', no: 'WM-1003' }
+            ]
+        };
+
+        function persistData() {
+            localStorage.setItem('sms_users', JSON.stringify(state.users));
+            localStorage.setItem('sms_complaints', JSON.stringify(state.complaints));
+        }
+
+        // --- CORE ROUTER & VIEW RENDERER ---
+        function render() {
+            const app = document.getElementById('app');
+            app.innerHTML = '';
+
+            if (!state.currentUser) {
+                app.innerHTML = renderLoginView();
+                return;
+            }
+
+            // Render based on roles
+            switch (state.currentUser.role) {
+                case 'client':
+                    app.innerHTML = renderClientDashboard();
+                    break;
+                case 'admin':
+                    app.innerHTML = renderAdminDashboard();
+                    break;
+                case 'technician':
+                    app.innerHTML = renderTechnicianDashboard();
+                    break;
+                case 'programmer':
+                    app.innerHTML = renderProgrammerDashboard();
+                    break;
+                default:
+                    app.innerHTML = renderLoginView();
+            }
+        }
+
+        // --- 1. LOGIN VIEW ---
+        function renderLoginView() {
+            return `
+                <div class="flex-grow flex items-center justify-center p-4">
+                    <div class="rd-card p-8 rounded-2xl w-full max-w-md text-center">
+                        <div class="flex justify-center mb-6">
+                            <img src="logo.png" alt="Company Logo" class="w-20 h-20 object-contain drop-shadow-md" onerror="this.src='https://via.placeholder.com/80?text=LOGO'">
+                        </div>
+                        <h2 class="text-2xl font-bold mb-1 text-white">Service Portal Login</h2>
+                        <p class="text-xs text-slate-400 mb-6">Enter your credentials to access your portal</p>
+                        
+                        <form onsubmit="handleLogin(event)" class="space-y-4 text-left">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Username</label>
+                                <input type="text" id="loginUser" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                                <input type="password" id="loginPass" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-primary">
+                            </div>
+                            <button type="submit" class="w-full bg-primary hover:bg-blue-600 transition text-white font-medium py-2.5 rounded-lg text-sm shadow-lg">Sign In</button>
+                        </form>
+                        <div class="mt-4 text-xs text-slate-500">
+                            Demo Accounts: client1/client123 | admin/admin123 | tech1/tech123 | Nad/onin23
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('loginUser').value.trim();
+            const p = document.getElementById('loginPass').value.trim();
+            const found = state.users.find(x => x.username === u && x.password === p);
+            if (found) {
+                state.currentUser = found;
+                render();
+            } else {
+                alert('Invalid username or password!');
+            }
+        }
+
+        function logout() {
+            state.currentUser = null;
+            render();
+        }
+
+        // --- 2. COMMON NAVBAR ---
+        function renderNavbar(title) {
+            return `
+                <nav class="bg-cardBg border-b border-slate-800 px-6 py-4 flex justify-between items-center shadow-md">
+                    <div class="flex items-center space-x-3">
+                        <img src="logo.png" alt="Logo" class="w-10 h-10 object-contain" onerror="this.src='https://via.placeholder.com/40?text=LOGO'">
+                        <div>
+                            <h1 class="font-bold text-sm text-white">${title}</h1>
+                            <p class="text-xs text-slate-400">User: <span class="text-primary font-semibold">${state.currentUser.name} (${state.currentUser.role.toUpperCase()})</span></p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white px-4 py-2 rounded-lg text-xs font-medium transition">Logout</button>
+                </nav>
+            `;
+        }
+
+        // --- 3. CLIENT DASHBOARD ---
+        function renderClientDashboard() {
+            const clientComplaints = state.complaints.filter(c => c.clientUser === state.currentUser.username);
+            return `
+                ${renderNavbar("Client Portal")}
+                <div class="flex-grow p-6 max-w-6xl mx-auto w-full space-y-6">
+                    <!-- Complaint Submission Card -->
+                    <div class="rd-card p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center space-x-2">
+                            <span>Submit New Service Complaint</span>
+                        </h3>
+                        <form onsubmit="handleClientSubmit(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Client Name</label>
+                                    <input type="text" id="c_name" value="${state.currentUser.name}" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Contact No</label>
+                                    <input type="text" id="c_contact" placeholder="+63 900 000 0000" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Company Name</label>
+                                    <input type="text" id="c_company" placeholder="Company Inc." required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                </div>
+                            </div>
+
+                            <!-- Location Sharing Component -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Latitude</label>
+                                    <input type="text" id="c_lat" readonly placeholder="Auto-filled via GPS" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Longitude</label>
+                                    <input type="text" id="c_lng" readonly placeholder="Auto-filled via GPS" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-400">
+                                </div>
+                                <div>
+                                    <button type="button" onclick="captureLocation()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg text-sm transition shadow">📍 Share Location</button>
+                                </div>
+                            </div>
+
+                            <!-- Assignments & Machine Multiple Transactions -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-700/50 pt-4">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Assigned Technician</label>
+                                    <select id="c_tech" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                        ${state.technicians.map(t => `<option value="${t}">${t}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-300 mb-1">Assistant Technician</label>
+                                    <select id="c_asst" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                        ${state.assistants.map(a => `<option value="${a}">${a}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Multi Machine Section -->
+                            <div class="border-t border-slate-700/50 pt-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <label class="text-xs font-medium text-slate-300">Washing Machines (Multiple Transactions)</label>
+                                    <button type="button" onclick="addMachineRow()" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-2.5 py-1 rounded">+ Add Machine</button>
+                                </div>
+                                <div id="machineRowsContainer" class="space-y-3">
+                                    <div class="machine-row grid grid-cols-1 md:grid-cols-4 gap-2 bg-slate-900/60 p-3 rounded-lg border border-slate-800">
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block mb-1">WM Name / Model</span>
+                                            <select onchange="onMachineSelect(this)" class="wm-select w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                                <option value="">Select Machine</option>
+                                                ${state.machinesStock.map(m => `<option value="${m.name}|${m.model}|${m.no}">${m.name} (${m.model})</option>`).join('')}
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block mb-1">WM No</span>
+                                            <input type="text" readonly class="wm-no w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-400" placeholder="WM No">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-slate-400 block mb-1">Machine Serial / Custom No</span>
+                                            <input type="text" class="wm-custom-no w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" placeholder="Unit #">
+                                        </div>
+                                        <div class="flex items-end">
+                                            <button type="button" onclick="this.closest('.machine-row').remove()" class="w-full bg-red-900/40 hover:bg-red-800 text-red-300 text-xs py-1.5 rounded">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white font-semibold py-3 rounded-xl text-sm shadow-lg transition">Submit Complaint to Admin</button>
+                        </form>
+                    </div>
+
+                    <!-- Client Tracking Table -->
+                    <div class="rd-card p-6 rounded-2xl">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
+                            <h3 class="text-lg font-bold text-white">My Complaints Tracking</h3>
+                            <div class="flex space-x-2 w-full md:w-auto">
+                                <input type="text" id="clientSearch" onkeyup="filterClientTable()" placeholder="Search all data..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white w-full md:w-64">
+                                <button onclick="exportPDF('clientTable')" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">PDF</button>
+                                <button onclick="exportExcel('clientTable')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Excel</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table id="clientTable" class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">Company</th>
+                                        <th class="p-3">Assigned Tech</th>
+                                        <th class="p-3">Machines</th>
+                                        <th class="p-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    ${clientComplaints.length === 0 ? `<tr><td colspan="5" class="p-4 text-center text-slate-500">No requests submitted yet.</td></tr>` :
+                                        clientComplaints.map(c => `
+                                            <tr class="hover:bg-slate-800/40">
+                                                <td class="p-3 font-mono text-primary">${c.id}</td>
+                                                <td class="p-3">${c.company}</td>
+                                                <td class="p-3">${c.tech}</td>
+                                                <td class="p-3">${c.machines.map(m => m.name + ' (' + m.no + ')').join(', ')}</td>
+                                                <td class="p-3 font-semibold ${c.status.includes('Repaired') ? 'text-emerald-400' : 'text-amber-400'}">${c.status}</td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function captureLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    document.getElementById('c_lat').value = position.coords.latitude;
+                    document.getElementById('c_lng').value = position.coords.longitude;
+                    alert('Location captured successfully!');
+                }, () => {
+                    alert('Unable to retrieve your location. Please check browser permissions.');
+                });
+            } else {
+                alert('Geolocation is not supported by this browser.');
+            }
+        }
+
+        function addMachineRow() {
+            const container = document.getElementById('machineRowsContainer');
+            const row = document.createElement('div');
+            row.className = "machine-row grid grid-cols-1 md:grid-cols-4 gap-2 bg-slate-900/60 p-3 rounded-lg border border-slate-800";
+            row.innerHTML = `
+                <div>
+                    <span class="text-[10px] text-slate-400 block mb-1">WM Name / Model</span>
+                    <select onchange="onMachineSelect(this)" class="wm-select w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+                        <option value="">Select Machine</option>
+                        ${state.machinesStock.map(m => `<option value="${m.name}|${m.model}|${m.no}">${m.name} (${m.model})</option>`).join('')}
+                    </select>
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 block mb-1">WM No</span>
+                    <input type="text" readonly class="wm-no w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-slate-400" placeholder="WM No">
+                </div>
+                <div>
+                    <span class="text-[10px] text-slate-400 block mb-1">Machine Serial / Custom No</span>
+                    <input type="text" class="wm-custom-no w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs text-white" placeholder="Unit #">
+                </div>
+                <div class="flex items-end">
+                    <button type="button" onclick="this.closest('.machine-row').remove()" class="w-full bg-red-900/40 hover:bg-red-800 text-red-300 text-xs py-1.5 rounded">Remove</button>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function onMachineSelect(selectEl) {
+            const val = selectEl.value;
+            const row = selectEl.closest('.machine-row');
+            const noInput = row.querySelector('.wm-no');
+            if (val) {
+                const parts = val.split('|');
+                noInput.value = parts[2];
+            } else {
+                noInput.value = '';
+            }
+        }
+
+        function handleClientSubmit(e) {
+            e.preventDefault();
+            const lat = document.getElementById('c_lat').value;
+            const lng = document.getElementById('c_lng').value;
+            if(!lat || !lng) {
+                alert('Please share your location first!');
+                return;
+            }
+
+            const machineRows = document.querySelectorAll('.machine-row');
+            const machines = [];
+            machineRows.forEach(r => {
+                const sel = r.querySelector('.wm-select').value;
+                const customNo = r.querySelector('.wm-custom-no').value;
+                if(sel) {
+                    const p = sel.split('|');
+                    machines.push({ name: p[0], model: p[1], no: p[2], customNo: customNo, status: 'Pending Approval' });
+                }
+            });
+
+            if(machines.length === 0) {
+                alert('Please select at least one washing machine.');
+                return;
+            }
+
+            const newComplaint = {
+                id: 'CMP-' + Math.floor(1000 + Math.random() * 9000),
+                clientUser: state.currentUser.username,
+                name: document.getElementById('c_name').value,
+                contact: document.getElementById('c_contact').value,
+                company: document.getElementById('c_company').value,
+                lat: lat,
+                lng: lng,
+                tech: document.getElementById('c_tech').value,
+                asst: document.getElementById('c_asst').value,
+                machines: machines,
+                status: 'Your request will be immediately addressed by our assigned technician',
+                adminApproved: false,
+                fullbackDetails: ''
+            };
+
+            state.complaints.push(newComplaint);
+            persistData();
+            alert('Complaint submitted successfully!');
+            render();
+        }
+
+        function filterClientTable() {
+            const query = document.getElementById('clientSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#clientTable tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+
+        // --- 4. ADMIN DASHBOARD ---
+        function renderAdminDashboard() {
+            return `
+                ${renderNavbar("Admin Control Center")}
+                <div class="flex-grow p-6 max-w-7xl mx-auto w-full space-y-6">
+                    <!-- Quick Stats & Actions -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="rd-card p-4 rounded-xl">
+                            <span class="text-xs text-slate-400">Total Requests</span>
+                            <h3 class="text-2xl font-bold text-white">${state.complaints.length}</h3>
+                        </div>
+                        <div class="rd-card p-4 rounded-xl">
+                            <span class="text-xs text-slate-400">Pending Approval</span>
+                            <h3 class="text-2xl font-bold text-amber-400">${state.complaints.filter(c => !c.adminApproved).length}</h3>
+                        </div>
+                        <div class="rd-card p-4 rounded-xl">
+                            <span class="text-xs text-slate-400">Active Deployments</span>
+                            <h3 class="text-2xl font-bold text-primary">${state.complaints.filter(c => c.adminApproved).length}</h3>
+                        </div>
+                        <div class="rd-card p-4 rounded-xl flex items-center justify-center">
+                            <button onclick="switchAdminTab('management')" class="bg-primary hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-lg text-xs w-full">User Management</button>
+                        </div>
+                    </div>
+
+                    <!-- Complaints Management Table -->
+                    <div class="rd-card p-6 rounded-2xl">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
+                            <h3 class="text-lg font-bold text-white">Client Requests & Deployment Status</h3>
+                            <div class="flex space-x-2 w-full md:w-auto">
+                                <input type="text" id="adminSearch" onkeyup="filterAdminTable()" placeholder="Search all data..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white w-full md:w-64">
+                                <button onclick="exportPDF('adminTable')" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">PDF</button>
+                                <button onclick="exportExcel('adminTable')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Excel</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table id="adminTable" class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-3">ID & Client</th>
+                                        <th class="p-3">Location & Map</th>
+                                        <th class="p-3">Assigned Tech</th>
+                                        <th class="p-3">Machines & Status</th>
+                                        <th class="p-3">Fullback Details</th>
+                                        <th class="p-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    ${state.complaints.length === 0 ? `<tr><td colspan="6" class="p-4 text-center text-slate-500">No client requests found.</td></tr>` :
+                                        state.complaints.map(c => `
+                                            <tr class="hover:bg-slate-800/40">
+                                                <td class="p-3">
+                                                    <span class="font-mono text-primary font-semibold">${c.id}</span><br>
+                                                    <span class="text-white">${c.name}</span><br>
+                                                    <span class="text-slate-400">${c.company}</span>
+                                                </td>
+                                                <td class="p-3">
+                                                    <a href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" class="text-primary underline">Open Map</a><br>
+                                                    <span class="text-[10px] text-slate-500">${c.lat}, ${c.lng}</span>
+                                                </td>
+                                                <td class="p-3">
+                                                    ${c.tech}<br><span class="text-[10px] text-slate-400">Asst: ${c.asst}</span>
+                                                </td>
+                                                <td class="p-3">
+                                                    ${c.machines.map(m => `<div><b>${m.name}</b> [${m.no}] - <span class="text-amber-300">${m.status}</span></div>`).join('')}
+                                                </td>
+                                                <td class="p-3">
+                                                    ${c.fullbackDetails ? `<span class="text-red-400 font-semibold">${c.fullbackDetails}</span>` : `<span class="text-slate-500">None</span>`}
+                                                </td>
+                                                <td class="p-3">
+                                                    ${!c.adminApproved ? `
+                                                        <button onclick="approveComplaint('${c.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded font-medium">Approve</button>
+                                                    ` : `
+                                                        <span class="text-emerald-400 font-semibold">Approved</span>
+                                                    `}
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- User Management Section (Admin / Programmer) -->
+                    <div id="userManagementSection" class="rd-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-white">User Management (Roles: Admin, Client, Tech, Programmer)</h3>
+                            <button onclick="openUserModal()" class="bg-primary hover:bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium">+ Add New User</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-3">Name</th>
+                                        <th class="p-3">Username</th>
+                                        <th class="p-3">Role</th>
+                                        <th class="p-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    ${state.users.map(u => `
+                                        <tr class="hover:bg-slate-800/40">
+                                            <td class="p-3 text-white font-medium">${u.name}</td>
+                                            <td class="p-3 text-slate-300">${u.username}</td>
+                                            <td class="p-3 uppercase text-primary font-bold">${u.role}</td>
+                                            <td class="p-3">
+                                                ${u.role === 'programmer' ? `<span class="text-slate-500 italic">Restricted</span>` : `
+                                                    <button onclick="editUser('${u.id}')" class="bg-slate-700 hover:bg-slate-600 text-white px-2.5 py-1 rounded mr-1">Edit</button>
+                                                    <button onclick="deleteUser('${u.id}')" class="bg-red-900/50 hover:bg-red-800 text-red-300 px-2.5 py-1 rounded">Delete</button>
+                                                `}
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Modal -->
+                <div id="userModal" class="fixed inset-0 bg-black/70 hidden flex items-center justify-center p-4 z-50">
+                    <div class="rd-card p-6 rounded-2xl w-full max-w-md">
+                        <h3 id="modalTitle" class="text-lg font-bold text-white mb-4">Add User</h3>
+                        <form onsubmit="saveUserForm(event)" class="space-y-4">
+                            <input type="hidden" id="m_userId">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+                                <input type="text" id="m_name" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Username</label>
+                                <input type="text" id="m_username" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                                <input type="text" id="m_password" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-300 mb-1">Role</label>
+                                <select id="m_role" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+                                    <option value="client">Client</option>
+                                    <option value="technician">Technician</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="programmer">Programmer</option>
+                                </select>
+                            </div>
+                            <div class="flex space-x-2 pt-2">
+                                <button type="submit" class="w-full bg-primary hover:bg-blue-600 text-white font-medium py-2 rounded-lg text-sm">Save User</button>
+                                <button type="button" onclick="closeUserModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium py-2 rounded-lg text-sm">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+        }
+
+        function approveComplaint(id) {
+            const cmp = state.complaints.find(c => c.id === id);
+            if (cmp) {
+                cmp.adminApproved = true;
+                cmp.status = 'Approved & Deployed to Technician';
+                cmp.machines.forEach(m => { if(m.status === 'Pending Approval') m.status = 'For Repair'; });
+                persistData();
+                render();
+            }
+        }
+
+        function filterAdminTable() {
+            const query = document.getElementById('adminSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#adminTable tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        function openUserModal() {
+            document.getElementById('modalTitle').innerText = 'Add User';
+            document.getElementById('m_userId').value = '';
+            document.getElementById('m_name').value = '';
+            document.getElementById('m_username').value = '';
+            document.getElementById('m_password').value = '';
+            document.getElementById('m_role').value = 'client';
+            document.getElementById('userModal').classList.remove('hidden');
+        }
+
+        function closeUserModal() {
+            document.getElementById('userModal').classList.add('hidden');
+        }
+
+        function editUser(id) {
+            const u = state.users.find(x => x.id === id);
+            if (u) {
+                document.getElementById('modalTitle').innerText = 'Edit User';
+                document.getElementById('m_userId').value = u.id;
+                document.getElementById('m_name').value = u.name;
+                document.getElementById('m_username').value = u.username;
+                document.getElementById('m_password').value = u.password;
+                document.getElementById('m_role').value = u.role;
+                document.getElementById('userModal').classList.remove('hidden');
+            }
+        }
+
+        function saveUserForm(e) {
+            e.preventDefault();
+            const id = document.getElementById('m_userId').value;
+            const name = document.getElementById('m_name').value;
+            const username = document.getElementById('m_username').value;
+            const password = document.getElementById('m_password').value;
+            const role = document.getElementById('m_role').value;
+
+            if (id) {
+                const u = state.users.find(x => x.id === id);
+                if (u && u.role === 'programmer') {
+                    alert('Programmer account is restricted and cannot be modified!');
+                    return;
+                }
+                u.name = name;
+                u.username = username;
+                u.password = password;
+                u.role = role;
+            } else {
+                state.users.push({ id: 'u_' + Date.now(), name, username, password, role });
+            }
+            persistData();
+            closeUserModal();
+            render();
+        }
+
+        function deleteUser(id) {
+            const u = state.users.find(x => x.id === id);
+            if (u && u.role === 'programmer') {
+                alert('Programmer account cannot be deleted!');
+                return;
+            }
+            if (confirm('Are you sure you want to delete this user?')) {
+                state.users = state.users.filter(x => x.id !== id);
+                persistData();
+                render();
+            }
+        }
+
+
+        // --- 5. TECHNICIAN DASHBOARD ---
+        function renderTechnicianDashboard() {
+            // Filter complaints assigned to this technician name or general
+            const techComplaints = state.complaints.filter(c => c.adminApproved && (c.tech.toLowerCase().includes(state.currentUser.name.toLowerCase()) || true));
+            return `
+                ${renderNavbar("Technician Dashboard")}
+                <div class="flex-grow p-6 max-w-6xl mx-auto w-full space-y-6">
+                    <div class="rd-card p-6 rounded-2xl">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-white">Assigned Deployments & Jobs</h3>
+                            <input type="text" id="techSearch" onkeyup="filterTechTable()" placeholder="Search all data..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white w-64">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table id="techTable" class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-3">Client & Contact</th>
+                                        <th class="p-3">Driving Guide (Location)</th>
+                                        <th class="p-3">Machines & Status Management</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    ${techComplaints.length === 0 ? `<tr><td colspan="3" class="p-4 text-center text-slate-500">No active assigned tasks.</td></tr>` :
+                                        techComplaints.map(c => `
+                                            <tr class="hover:bg-slate-800/40">
+                                                <td class="p-3">
+                                                    <span class="font-bold text-white">${c.name}</span><br>
+                                                    <span class="text-slate-300">${c.company}</span><br>
+                                                    <span class="text-primary">${c.contact}</span>
+                                                </td>
+                                                <td class="p-3">
+                                                    <a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded inline-block font-medium shadow mb-2">🚗 Open Driving Map</a><br>
+                                                    <span class="text-[10px] text-slate-400">Lat: ${c.lat}, Lng: ${c.lng}</span>
+                                                </td>
+                                                <td class="p-3 space-y-2">
+                                                    ${c.machines.map((m, mIdx) => `
+                                                        <div class="bg-slate-900/80 p-2 rounded border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                                                            <div>
+                                                                <span class="font-bold text-white">${m.name}</span> <span class="text-slate-400">[${m.no}]</span><br>
+                                                                <span class="text-[10px] text-amber-300">Status: ${m.status}</span>
+                                                            </div>
+                                                            <div class="flex items-center space-x-1">
+                                                                <button onclick="updateMachineStatus('${c.id}', ${mIdx}, 'Repaired')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-1 rounded text-[10px]">Mark Repaired</button>
+                                                                <button onclick="openFullbackPrompt('${c.id}', ${mIdx})" class="bg-amber-600 hover:bg-amber-500 text-white px-2 py-1 rounded text-[10px]">Fullback</button>
+                                                            </div>
+                                                        </div>
+                                                    `).join('')}
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterTechTable() {
+            const query = document.getElementById('techSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#techTable tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        function updateMachineStatus(cmpId, mIdx, statusVal) {
+            const cmp = state.complaints.find(c => c.id === cmpId);
+            if (cmp && cmp.machines[mIdx]) {
+                cmp.machines[mIdx].status = statusVal;
+                // Check if all repaired
+                const allRepaired = cmp.machines.every(m => m.status === 'Repaired');
+                if (allRepaired) cmp.status = 'Repaired';
+                persistData();
+                render();
+            }
+        }
+
+        function openFullbackPrompt(cmpId, mIdx) {
+            const details = prompt('Enter Fullback details (reason for return / client remarks):');
+            if (details !== null) {
+                const cmp = state.complaints.find(c => c.id === cmpId);
+                if (cmp && cmp.machines[mIdx]) {
+                    cmp.machines[mIdx].status = 'Repaired Fullback';
+                    cmp.fullbackDetails = details;
+                    persistData();
+                    render();
+                }
+            }
+        }
+
+
+        // --- 6. PROGRAMMER DASHBOARD ---
+        function renderProgrammerDashboard() {
+            return `
+                ${renderNavbar("Programmer Master Control (Nad)")}
+                <div class="flex-grow p-6 max-w-7xl mx-auto w-full space-y-6">
+                    <div class="rd-card p-6 rounded-2xl border border-primary/30">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
+                            <div>
+                                <h3 class="text-lg font-bold text-white">Direct Records Management (All Reports)</h3>
+                                <p class="text-xs text-slate-400">Programmer has full direct access to edit records on display list.</p>
+                            </div>
+                            <div class="flex space-x-2 w-full md:w-auto">
+                                <input type="text" id="progSearch" onkeyup="filterProgTable()" placeholder="Search all data..." class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white w-64">
+                                <button onclick="exportPDF('progTable')" class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">PDF</button>
+                                <button onclick="exportExcel('progTable')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium">Excel</button>
+                            </div>
+                        </div>
+
+                        <!-- Report Header Preview Configuration -->
+                        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 mb-6 text-center space-y-2">
+                            <div class="flex justify-center items-center space-x-3">
+                                <img src="logo.png" alt="Company Logo" class="w-12 h-12 object-contain" onerror="this.src='https://via.placeholder.com/48?text=LOGO'">
+                                <div>
+                                    <h2 class="text-base font-bold text-white uppercase tracking-wider">Service Management Corporation</h2>
+                                    <p class="text-xs text-slate-400">123 Industrial Avenue, Tech Zone, City Center</p>
+                                </div>
+                            </div>
+                            <span class="text-[10px] text-primary block">Official Central Report Header Format</span>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table id="progTable" class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="p-3">ID</th>
+                                        <th class="p-3">Client & Company</th>
+                                        <th class="p-3">Assigned Tech</th>
+                                        <th class="p-3">Machines & Status</th>
+                                        <th class="p-3">Fullback Details</th>
+                                        <th class="p-3">Master Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800">
+                                    ${state.complaints.length === 0 ? `<tr><td colspan="6" class="p-4 text-center text-slate-500">No records found.</td></tr>` :
+                                        state.complaints.map(c => `
+                                            <tr class="hover:bg-slate-800/40">
+                                                <td class="p-3 font-mono text-primary">${c.id}</td>
+                                                <td class="p-3">
+                                                    <span class="text-white font-bold">${c.name}</span><br>
+                                                    <span class="text-slate-400">${c.company}</span>
+                                                </td>
+                                                <td class="p-3">${c.tech}</td>
+                                                <td class="p-3">
+                                                    ${c.machines.map(m => `<div>${m.name} - <span class="text-amber-300">${m.status}</span></div>`).join('')}
+                                                </td>
+                                                <td class="p-3 text-red-300">${c.fullbackDetails || 'None'}</td>
+                                                <td class="p-3 space-x-1">
+                                                    <button onclick="progEditRecord('${c.id}')" class="bg-primary hover:bg-blue-600 text-white px-2.5 py-1 rounded">Edit Direct</button>
+                                                    <button onclick="progDeleteRecord('${c.id}')" class="bg-red-900/50 hover:bg-red-800 text-red-300 px-2.5 py-1 rounded">Delete</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterProgTable() {
+            const query = document.getElementById('progSearch').value.toLowerCase();
+            const rows = document.querySelectorAll('#progTable tbody tr');
+            rows.forEach(r => {
+                r.style.display = r.innerText.toLowerCase().includes(query) ? '' : 'none';
+            });
+        }
+
+        function progEditRecord(id) {
+            const cmp = state.complaints.find(c => c.id === id);
+            if (cmp) {
+                const newCompany = prompt('Edit Company Name:', cmp.company);
+                if (newCompany !== null) cmp.company = newCompany;
+                const newTech = prompt('Edit Assigned Technician:', cmp.tech);
+                if (newTech !== null) cmp.tech = newTech;
+                const newStatus = prompt('Edit Overall Status:', cmp.status);
+                if (newStatus !== null) cmp.status = newStatus;
+                persistData();
+                render();
+            }
+        }
+
+        function progDeleteRecord(id) {
+            if (confirm('Programmer: Are you sure you want to delete this record directly?')) {
+                state.complaints = state.complaints.filter(c => c.id !== id);
+                persistData();
+                render();
+            }
+        }
+
+
+        // --- 7. EXPORT UTILITIES (PDF & Excel simulation) ---
+        function exportPDF(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            let content = `
+                <html>
+                <head>
+                    <title>System Report - PDF Export</title>
+                    <style>
+                        body { font-family: sans-serif; padding: 20px; color: #333; }
+                        .header { text-align: center; margin-bottom: 20px; }
+                        .header img { width: 50px; height: 50px; }
+                        h2, p { margin: 2px 0; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f4f4f4; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <img src="logo.png" onerror="this.src='https://via.placeholder.com/50?text=LOGO'"/>
+                        <h2>Service Management Corporation</h2>
+                        <p>123 Industrial Avenue, Tech Zone, City Center</p>
+                        <p><b>Official Report Extract</b></p>
+                    </div>
+                    ${table.outerHTML}
+                </body>
+                </html>
+            `;
+            const blob = new Blob([content], { type: 'application/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Report_${tableId}_2026.html`;
+            a.click();
+            alert('PDF Export generated successfully (Saved as printable HTML document format)!');
+        }
+
+        function exportExcel(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            let html = table.outerHTML.replace(/<a\b[^>]*>(.*?)<\/a>/gi, "$1"); // remove links
+            const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Report_${tableId}_2026.xls`;
+            a.click();
+            alert('Excel Spreadsheet export generated successfully!');
+        }
+
+        // Initialize application render
+        render();
+    </script>
 </body>
 </html>
